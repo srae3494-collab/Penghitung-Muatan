@@ -2,7 +2,7 @@
   "name": "Penghitung Muatan",
   "short_name": "Muatan",
   "lang": "id",
-  "description": "Hitung jumlah muatan dari dimensi kendaraan dan barang.",
+  "description": "Hitung jumlah muatan yang sudah dimuat: semen, bata ringan, pipa, dan barang lain.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
