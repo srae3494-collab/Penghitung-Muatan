@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0906">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Muatan">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0906'/%3E%3Cpath d='M18 62h44V34H18zM62 46h12l8 10v6H62z' fill='none' stroke='%23e8c15a' stroke-width='6' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='72' r='7' fill='%23e8c15a'/%3E%3Ccircle cx='68' cy='72' r='7' fill='%23e8c15a'/%3E%3C/svg%3E">
+<title>Penghitung Muatan</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:#0b0906}
+  body{margin:0;background:#0b0906;color:#f2ead8;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  main{max-width:540px;margin:0 auto;display:grid;gap:10px}
+  h1{font-size:19px;margin:2px 2px 0;letter-spacing:.2px}
+  h1 span{color:#e8c15a}
+  .sub{color:#b8ab8d;font-size:12px;margin:0 2px}
+  section{background:#161209;border:1px solid #3a2f18;border-radius:12px;padding:10px}
+  h2{font-size:13px;margin:0 0 8px;color:#e8c15a;text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center}
+  h2 small{color:#8d8064;text-transform:none;letter-spacing:0;font-weight:400}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  label{display:block;font-size:11px;color:#b8ab8d;margin-bottom:3px}
+  .field{position:relative}
+  input,select{width:100%;min-height:38px;background:#0f0c07;border:1px solid #4a3c1e;border-radius:8px;color:#fff;font-size:15px;padding:7px 34px 7px 9px;outline:none}
+  select{padding-right:26px;font-size:13.5px}
+  input:focus,select:focus{border-color:#e8c15a}
+  .unit{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:#8d8064;pointer-events:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  button{min-height:36px;border:1px solid #4a3c1e;background:#211a0d;color:#f2ead8;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+  button:active{transform:scale(.98)}
+  button.on{background:#e8c15a;color:#171106;border-color:#e8c15a;font-weight:700}
+  button.gold{background:#e8c15a;color:#171106;border-color:#e8c15a;font-weight:700;border-radius:9px}
+  button.plain{border-radius:9px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .seg button{border-radius:9px}
+  .note{font-size:11.5px;color:#978a6b;margin:7px 0 0}
+  .warn{color:#ffb35c}
+  .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .big b{font-size:42px;line-height:1;color:#e8c15a}
+  .big span{font-size:15px;color:#f2ead8}
+  .limit{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#2c2110;color:#ffb35c;border:1px solid #6b4d16}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+  .stat{background:#0f0c07;border:1px solid #332a16;border-radius:9px;padding:7px 8px;min-width:0}
+  .stat b{display:block;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat span{font-size:10.5px;color:#978a6b}
+  .bar{height:8px;background:#0f0c07;border:1px solid #332a16;border-radius:99px;overflow:hidden;margin-top:9px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#b98a1e,#e8c15a);width:0;transition:width .25s}
+  .barlbl{display:flex;justify-content:space-between;font-size:11px;color:#978a6b;margin-top:3px}
+  #diagram{width:100%;height:auto;display:block;margin-top:9px;background:#0f0c07;border:1px solid #332a16;border-radius:9px}
+  .row{display:flex;gap:7px;align-items:end}
+  .row>*{flex:1}
+  .row button{flex:0 0 auto}
+  ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+  li{display:flex;gap:8px;align-items:center;background:#0f0c07;border:1px solid #332a16;border-radius:9px;padding:7px 9px;font-size:12.5px}
+  li b{color:#fff}
+  li .grow{flex:1;min-width:0}
+  li .dim{color:#978a6b;font-size:11px;display:block}
+  li button{min-height:32px;min-width:36px;padding:2px 9px;color:#ff9c9c}
+  .empty{color:#978a6b;font-size:12px;text-align:center;padding:8px 0 2px}
+  .dl{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .dl button{border-radius:9px;font-size:12.5px}
+  #installBtn{display:none;width:100%;margin-bottom:7px}
+  @media(min-width:700px){main{max-width:620px}body{padding-top:18px}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Penghitung <span>Muatan</span></h1>
+    <p class="sub">Hitung berapa barang muat di bak dari ukuran kendaraan + ukuran barang.</p>
+  </div>
+
+  <section>
+    <h2>1 · Kendaraan <small>ukuran bak dalam</small></h2>
+    <div class="chips" id="vehChips"></div>
+    <div class="grid">
+      <div><label for="vP">Panjang bak</label><div class="field"><input id="vP" type="number" inputmode="decimal" min="0" step="any" value="235"><span class="unit">cm</span></div></div>
+      <div><label for="vL">Lebar bak</label><div class="field"><input id="vL" type="number" inputmode="decimal" min="0" step="any" value="158"><span class="unit">cm</span></div></div>
+      <div><label for="vT">Tinggi muat</label><div class="field"><input id="vT" type="number" inputmode="decimal" min="0" step="any" value="80"><span class="unit">cm</span></div></div>
+    </div>
+    <div class="grid2" style="margin-top:7px">
+      <div><label for="vMax">Batas berat muatan</label><div class="field"><input id="vMax" type="number" inputmode="decimal" min="0" step="any" value="750"><span class="unit">kg</span></div></div>
+      <div><label for="target">Target kirim (opsional)</label><div class="field"><input id="target" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">pcs</span></div></div>
+    </div>
+    <p class="note">Preset hanya perkiraan — sesuaikan dengan bak &amp; batas berat kendaraan aslinya. Tinggi muat boleh diisi lebih dari dinding bak kalau muatan ditumpuk ke atas.</p>
+  </section>
+
+  <section>
+    <h2>2 · Barang</h2>
+    <div class="chips" id="itemChips"></div>
+    <div class="seg">
+      <button type="button" id="shapeBox" class="on">Kotak / sak / bata</button>
+      <button type="button" id="shapePipe">Pipa / silinder</button>
+    </div>
+    <div><label for="iName">Nama barang</label><div class="field"><input id="iName" type="text" value="Semen 40 kg" style="padding-right:9px"></div></div>
+    <div class="grid" id="boxDims" style="margin-top:7px">
+      <div><label for="iP">Panjang</label><div class="field"><input id="iP" type="number" inputmode="decimal" min="0" step="any" value="60"><span class="unit">cm</span></div></div>
+      <div><label for="iL">Lebar</label><div class="field"><input id="iL" type="number" inputmode="decimal" min="0" step="any" value="40"><span class="unit">cm</span></div></div>
+      <div><label for="iT">Tebal / tinggi</label><div class="field"><input id="iT" type="number" inputmode="decimal" min="0" step="any" value="15"><span class="unit">cm</span></div></div>
+    </div>
+    <div class="grid2" id="pipeDims" style="margin-top:7px;display:none">
+      <div><label for="pP">Panjang pipa</label><div class="field"><input id="pP" type="number" inputmode="decimal" min="0" step="any" value="400"><span class="unit">cm</span></div></div>
+      <div><label for="pD">Diameter luar</label><div class="field"><input id="pD" type="number" inputmode="decimal" min="0" step="any" value="11.4"><span class="unit">cm</span></div></div>
+    </div>
+    <div class="seg" id="posSeg" style="margin-top:7px">
+      <button type="button" id="posFlat" class="on">Posisi: tidur sesuai ukuran</button>
+      <button type="button" id="posFree">Bebas dibalik / diberdirikan</button>
+    </div>
+    <div class="grid2" style="margin-top:7px">
+      <div><label for="iW">Berat per pcs</label><div class="field"><input id="iW" type="number" inputmode="decimal" min="0" step="any" value="40"><span class="unit">kg</span></div></div>
+      <div><label for="iQty">Jumlah untuk campuran</label><div class="field"><input id="iQty" type="number" inputmode="numeric" min="1" step="1" value="10"><span class="unit">pcs</span></div></div>
+    </div>
+  </section>
+
+  <section aria-live="polite">
+    <h2>Hasil muatan</h2>
+    <div class="big"><b id="rTotal">–</b><span id="rUnit">pcs muat</span><span class="limit" id="rLimit"></span></div>
+    <p class="note" id="rArrange" style="font-size:12.5px;color:#d8cbab"></p>
+    <svg id="diagram" viewBox="0 0 520 190" role="img" aria-label="Gambar susunan muatan tampak atas"></svg>
+    <div class="stats">
+      <div class="stat"><b id="rPerLayer">–</b><span>per lapis</span></div>
+      <div class="stat"><b id="rLayers">–</b><span>lapis terpakai</span></div>
+      <div class="stat"><b id="rStack">–</b><span>tinggi tumpukan</span></div>
+      <div class="stat"><b id="rWeight">–</b><span>total berat</span></div>
+      <div class="stat"><b id="rLeft">–</b><span>sisa batas berat</span></div>
+      <div class="stat"><b id="rBySpace">–</b><span>muat karena ruang</span></div>
+    </div>
+    <div class="bar"><i id="rBar"></i></div>
+    <div class="barlbl"><span id="rBarLbl">Volume bak terpakai</span><span id="rBarPct">0%</span></div>
+    <p class="note" id="rTrip"></p>
+    <p class="note warn" id="rWarn"></p>
+  </section>
+
+  <section>
+    <h2>3 · Muatan campuran <small>opsional</small></h2>
+    <div class="row">
+      <button type="button" class="gold" id="addMix">+ Tambah barang di atas</button>
+      <button type="button" class="plain" id="clearMix">Kosongkan</button>
+    </div>
+    <ul id="mixList"></ul>
+    <p class="empty" id="mixEmpty">Belum ada campuran. Atur barang &amp; jumlahnya, lalu tambah — bisa semen + bata ringan + pipa dalam satu bak.</p>
+    <div class="stats" id="mixStats" style="display:none">
+      <div class="stat"><b id="mPcs">–</b><span>total pcs</span></div>
+      <div class="stat"><b id="mWeight">–</b><span>total berat</span></div>
+      <div class="stat"><b id="mVol">–</b><span>volume bak</span></div>
+    </div>
+    <p class="note" id="mNote"></p>
+  </section>
+
+  <section>
+    <h2>Pasang / ekspor PWA <small>repo terpisah</small></h2>
+    <button type="button" class="gold" id="installBtn">Install aplikasi</button>
+    <div class="dl">
+      <button type="button" data-dl="index">Unduh index.html</button>
+      <button type="button" data-dl="manifest">Unduh manifest.webmanifest</button>
+      <button type="button" data-dl="sw">Unduh sw.js</button>
+      <button type="button" data-dl="icon">Unduh icon.svg</button>
+    </div>
+    <p class="note">Upload 4 file itu ke satu folder repo GitHub sendiri (bukan repo nota), aktifkan GitHub Pages. Dari link Pages-nya aplikasi bisa di-install &amp; jalan offline.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function num(id){ var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : 0; }
+function fmt(n){ return Math.round(n).toLocaleString("id-ID"); }
+function fmt1(n){ return (Math.round(n*10)/10).toLocaleString("id-ID"); }
+
+var VEHICLES = [
+  {name:"Pickup Gran Max", p:235, l:158, t:80, max:750},
+  {name:"Pickup L300", p:220, l:148, t:80, max:1000},
+  {name:"Engkel", p:310, l:180, t:100, max:2000},
+  {name:"Truk sedang", p:430, l:200, t:120, max:4000},
+  {name:"Fuso", p:600, l:240, t:140, max:8000},
+  {name:"Manual", p:0, l:0, t:0, max:0}
+];
+var ITEMS = [
+  {name:"Semen 40 kg", shape:"box", p:60, l:40, t:15, w:40},
+  {name:"Semen 50 kg", shape:"box", p:65, l:45, t:15, w:50},
+  {name:"Bata ringan 10", shape:"box", p:60, l:20, t:10, w:6.5},
+  {name:"Bata ringan 7,5", shape:"box", p:60, l:20, t:7.5, w:5},
+  {name:"Pipa PVC 2\"", shape:"pipe", p:400, d:6.3, w:3.5},
+  {name:"Pipa PVC 3\"", shape:"pipe", p:400, d:8.9, w:5.5},
+  {name:"Pipa PVC 4\"", shape:"pipe", p:400, d:11.4, w:8},
+  {name:"Keramik dus 40×40", shape:"box", p:42, l:42, t:8, w:16},
+  {name:"Manual", shape:"box", p:0, l:0, t:0, w:0}
+];
+var shape = "box", mix = [], freePos = false;
+
+function chips(el, list, onPick){
+  list.forEach(function(it, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = it.name;
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(el.children, function(c){ c.classList.remove("on"); });
+      b.classList.add("on"); onPick(it);
+    });
+    if (i === 0) b.classList.add("on");
+    el.appendChild(b);
+  });
+}
+function clearChips(el){ Array.prototype.forEach.call(el.children, function(c){ c.classList.remove("on"); }); }
+
+chips($("vehChips"), VEHICLES, function(v){
+  if (v.p){ $("vP").value=v.p; $("vL").value=v.l; $("vT").value=v.t; $("vMax").value=v.max; }
+  calc();
+});
+chips($("itemChips"), ITEMS, function(it){
+  if (it.name !== "Manual"){
+    $("iName").value = it.name; $("iW").value = it.w;
+    setShape(it.shape);
+    if (it.shape === "box"){ $("iP").value=it.p; $("iL").value=it.l; $("iT").value=it.t; }
+    else { $("pP").value=it.p; $("pD").value=it.d; }
+  }
+  calc();
+});
+function setShape(s){
+  shape = s;
+  $("shapeBox").classList.toggle("on", s === "box");
+  $("shapePipe").classList.toggle("on", s === "pipe");
+  $("boxDims").style.display = s === "box" ? "grid" : "none";
+  $("pipeDims").style.display = s === "pipe" ? "grid" : "none";
+  $("posSeg").style.display = s === "box" ? "grid" : "none";
+}
+$("shapeBox").addEventListener("click", function(){ setShape("box"); calc(); });
+$("shapePipe").addEventListener("click", function(){ setShape("pipe"); calc(); });
+function setPos(free){
+  freePos = free;
+  $("posFlat").classList.toggle("on", !free);
+  $("posFree").classList.toggle("on", free);
+}
+$("posFlat").addEventListener("click", function(){ setPos(false); calc(); });
+$("posFree").addEventListener("click", function(){ setPos(true); calc(); });
+
+function stripPack(vP, vL, a, b){
+  /* Susunan strip campuran arah: sebagian barang searah, sisanya diputar 90°.
+     Ini cara buruh menyusun di bak dan sering muat lebih banyak daripada satu arah seragam. */
+  var best = {count:0, places:[]};
+  var maxA = Math.floor(vP/a), maxB = Math.floor(vP/b), i, j, k;
+  for(i=0;i<=maxA;i++) for(j=0;j<=maxB;j++){
+    if(i*a + j*b > vP + 1e-9) continue;
+    var rowsA=Math.floor(vL/b), rowsB=Math.floor(vL/a), places=[];
+    for(k=0;k<i;k++) for(var r=0;r<rowsA;r++) places.push({x:k*a,y:r*b,w:a,h:b});
+    for(k=0;k<j;k++) for(var r2=0;r2<rowsB;r2++) places.push({x:i*a+k*b,y:r2*a,w:b,h:a});
+    if(places.length>best.count) best={count:places.length,places:places};
+  }
+  var maxRA = Math.floor(vL/b), maxRB = Math.floor(vL/a);
+  for(i=0;i<=maxRA;i++) for(j=0;j<=maxRB;j++){
+    if(i*b + j*a > vL + 1e-9) continue;
+    var colsA=Math.floor(vP/a), colsB=Math.floor(vP/b), places2=[];
+    for(k=0;k<i;k++) for(var c1=0;c1<colsA;c1++) places2.push({x:c1*a,y:k*b,w:a,h:b});
+    for(k=0;k<j;k++) for(var c2=0;c2<colsB;c2++) places2.push({x:c2*b,y:i*b+k*a,w:b,h:a});
+    if(places2.length>best.count) best={count:places2.length,places:places2};
+  }
+  return best;
+}
+function bestBox(vP, vL, vT, dims){
+  var choices = freePos ? [[0,1,2],[0,2,1],[1,2,0]] : [[0,1,2]], best = null;
+  choices.forEach(function(pm){
+    var a=dims[pm[0]], b=dims[pm[1]], c=dims[pm[2]];
+    var pack=stripPack(vP,vL,a,b), nz=Math.floor(vT/c);
+    var total=pack.count*nz;
+    if (!best || total > best.total) best={perLayer:pack.count,places:pack.places,nz:nz,total:total,a:a,b:b,c:c};
+  });
+  return best;
+}
+
+function drawDiagram(vP, vL, places, isPipe){
+  var svg=$("diagram"), W=520,H=190,pad=26;
+  var scale=Math.min((W-pad*2)/Math.max(vP,1),(H-pad*2)/Math.max(vL,1));
+  var bw=vP*scale, bh=vL*scale, x0=(W-bw)/2, y0=(H-bh)/2, s="";
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+'" rx="6" fill="#171106" stroke="#e8c15a" stroke-width="2"/>';
+  places.slice(0,400).forEach(function(pl){
+    var x=x0+pl.x*scale, y=y0+pl.y*scale, w=pl.w*scale, h=pl.h*scale;
+    var rx=isPipe?Math.max(h/2-1,1):2;
+    s+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="'+Math.max(w-2,1)+'" height="'+Math.max(h-2,1)+'" rx="'+rx+'" fill="#3a2c10" stroke="#e8c15a" stroke-width="1"/>';
+  });
+  s+='<text x="'+(W/2)+'" y="'+(y0-8)+'" fill="#b8ab8d" font-size="12" text-anchor="middle">tampak atas · bak '+fmt(vP)+' × '+fmt(vL)+' cm</text>';
+  svg.innerHTML=s;
+}
+
+function currentItem(){
+  if(shape==="pipe") return {name:$("iName").value||"Pipa", shape:"pipe", p:num("pP"), d:num("pD"), w:num("iW")};
+  return {name:$("iName").value||"Barang", shape:"box", p:num("iP"), l:num("iL"), t:num("iT"), w:num("iW")};
+}
+function itemVolume(it){ /* liter-ish cm3 */
+  if(it.shape==="pipe") return Math.PI*Math.pow(it.d/2,2)*it.p;
+  return it.p*it.l*it.t;
+}
+
+function calc(){
+  var vP=num("vP"), vL=num("vL"), vT=num("vT"), vMax=num("vMax"), target=Math.floor(num("target"));
+  var it=currentItem(), warn="";
+  var perLayer=0, layersMax=0, bySpace=0, a=0,b=0,c=0,ny=0,places=[];
+  if(vP&&vL&&vT){
+    if(it.shape==="box"&&it.p&&it.l&&it.t){
+      var best=bestBox(vP,vL,vT,[it.p,it.l,it.t]);
+      layersMax=best.nz; a=best.a; b=best.b; c=best.c; places=best.places;
+      perLayer=best.perLayer; bySpace=best.total;
+      if(!bySpace) warn="Barang lebih besar dari bak — tidak muat sama sekali dengan ukuran ini.";
+    } else if(it.shape==="pipe"&&it.p&&it.d){
+      ny=Math.floor(vL/it.d); layersMax=Math.floor(vT/it.d);
+      a=Math.min(it.p,vP); b=it.d; c=it.d;
+      perLayer=ny; bySpace=ny*layersMax;
+      for(var pi=0;pi<ny;pi++) places.push({x:0,y:pi*it.d,w:a,h:it.d});
+      if(it.p>vP) warn="Pipa "+fmt(it.p)+" cm lebih panjang dari bak "+fmt(vP)+" cm — menjulur ±"+fmt(it.p-vP)+" cm ke belakang. Ikat & beri tanda di ujungnya.";
+      if(!bySpace) warn="Diameter pipa lebih besar dari lebar/tinggi bak.";
+    }
+  }
+  var byWeight = (it.w>0&&vMax>0) ? Math.floor(vMax/it.w) : Infinity;
+  var total = Math.min(bySpace, byWeight===Infinity?bySpace:byWeight);
+  var layersUsed = perLayer? Math.ceil(total/perLayer):0;
+  var stack = layersUsed*c;
+  var weight = total*it.w;
+  var volBak=vP*vL*vT, volUsed=total*itemVolume(it);
+  var pct = volBak? Math.min(100, volUsed/volBak*100):0;
+
+  $("rTotal").textContent = fmt(total);
+  $("rUnit").textContent = "pcs " + it.name;
+  var limitEl=$("rLimit");
+  if(!total){ limitEl.textContent="tidak muat"; }
+  else if(byWeight<bySpace){ limitEl.textContent="mentok di berat"; }
+  else if(byWeight===bySpace){ limitEl.textContent="berat & ruang pas"; }
+  else { limitEl.textContent="mentok di ruang"; }
+
+  $("rArrange").textContent = total ?
+    (it.shape==="pipe"
+      ? "Susunan: "+fmt(ny)+" pipa sejajar per lapis × "+fmt(layersUsed)+" lapis (maks "+fmt(layersMax)+" lapis)."
+      : "Susunan per lapis "+fmt(perLayer)+" pcs (sebagian diputar 90° bila lebih muat, lihat gambar), tebal lapis "+fmt1(c)+" cm, maks "+fmt(layersMax)+" lapis.")
+    : "Isi ukuran bak & barang untuk melihat hasil.";
+  $("rPerLayer").textContent = fmt(perLayer)+" pcs";
+  $("rLayers").textContent = fmt(layersUsed)+" lapis";
+  $("rStack").textContent = fmt1(stack)+" cm";
+  $("rWeight").textContent = fmt(weight)+" kg";
+  $("rLeft").textContent = vMax? fmt(Math.max(0,vMax-weight))+" kg":"–";
+  $("rBySpace").textContent = fmt(bySpace)+" pcs";
+  $("rBar").style.width = pct+"%";
+  $("rBarPct").textContent = fmt1(pct)+"%";
+  $("rWarn").textContent = warn;
+
+  if(target>0&&total>0){
+    var rit=Math.ceil(target/total), last=target-(rit-1)*total;
+    $("rTrip").textContent="Target "+fmt(target)+" pcs = "+fmt(rit)+" rit ("+fmt(total)+" pcs/rit, rit terakhir "+fmt(last)+" pcs, berat total "+fmt(target*it.w)+" kg).";
+  } else if(target>0){ $("rTrip").textContent="Target tidak bisa diangkut dengan ukuran ini."; }
+  else $("rTrip").textContent="";
+
+  drawDiagram(vP||1,vL||1,total?places:[],it.shape==="pipe");
+  renderMix(vP,vL,vT,vMax);
+}
+
+/* campuran */
+$("addMix").addEventListener("click",function(){
+  var it=currentItem(), q=Math.max(1,Math.floor(num("iQty")||1));
+  if(itemVolume(it)<=0){ $("mNote").textContent="Isi dulu ukuran barangnya sebelum ditambah."; return; }
+  it.qty=q; mix.push(it); calc();
+});
+$("clearMix").addEventListener("click",function(){ mix=[]; calc(); });
+function renderMix(vP,vL,vT,vMax){
+  var ul=$("mixList"); ul.innerHTML="";
+  $("mixEmpty").style.display=mix.length?"none":"block";
+  $("mixStats").style.display=mix.length?"grid":"none";
+  var pcs=0,kg=0,vol=0;
+  mix.forEach(function(it,i){
+    pcs+=it.qty; kg+=it.qty*it.w; vol+=it.qty*itemVolume(it);
+    var li=document.createElement("li");
+    var dim=it.shape==="pipe"? ("Ø"+fmt1(it.d)+" × "+fmt(it.p)+" cm") : (fmt1(it.p)+"×"+fmt1(it.l)+"×"+fmt1(it.t)+" cm");
+    li.innerHTML='<div class="grow"><b></b> × '+fmt(it.qty)+'<span class="dim">'+dim+' · '+fmt(it.qty*it.w)+' kg</span></div>';
+    li.querySelector("b").textContent=it.name;
+    var del=document.createElement("button"); del.type="button"; del.textContent="Hapus";
+    del.setAttribute("aria-label","Hapus "+it.name);
+    del.addEventListener("click",function(){ mix.splice(i,1); calc(); });
+    li.appendChild(del); ul.appendChild(li);
+  });
+  if(mix.length){
+    var volBak=vP*vL*vT, pct=volBak?vol/volBak*100:0;
+    $("mPcs").textContent=fmt(pcs)+" pcs";
+    $("mWeight").textContent=fmt(kg)+" kg";
+    $("mVol").textContent=fmt1(pct)+"%";
+    var msgs=[];
+    if(vMax&&kg>vMax) msgs.push("Berat campuran melebihi batas "+fmt(vMax)+" kg — kurangi ±"+fmt(kg-vMax)+" kg.");
+    if(pct>100) msgs.push("Volume campuran melebihi volume bak — sebagian harus rit berikutnya.");
+    if(!msgs.length) msgs.push("Campuran ini muat dalam batas berat & volume bak (perkiraan volume; susunan nyata bisa berbeda).");
+    $("mNote").textContent=msgs.join(" ");
+  } else $("mNote").textContent="";
+}
+
+["vP","vL","vT","vMax","target","iName","iP","iL","iT","pP","pD","iW","iQty"].forEach(function(id){
+  $(id).addEventListener("input",function(){
+    if(id.charAt(0)==="v"||id==="target") clearChips($("vehChips"));
+    if(id.charAt(0)==="i"||id.charAt(0)==="p") clearChips($("itemChips"));
+    calc();
+  });
+});
+
+/* PWA: install prompt (aktif di GitHub Pages / setelah dipasang manifest) */
+var deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault(); deferredPrompt=e; $("installBtn").style.display="block";
+});
+$("installBtn").addEventListener("click",function(){
+  if(!deferredPrompt) return;
+  deferredPrompt["prompt"](); /* PWA install prompt, bukan dialog teks */
+  deferredPrompt.userChoice.then(function(){ deferredPrompt=null; $("installBtn").style.display="none"; });
+});
+if("serviceWorker" in navigator && window.top===window.self && location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+
+/* ekspor paket GitHub Pages */
+var ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b0906"/><path d="M92 318h226V174H92zM318 236h62l40 52v30H318z" fill="none" stroke="#e8c15a" stroke-width="30" stroke-linejoin="round"/><circle cx="154" cy="368" r="36" fill="#e8c15a"/><circle cx="348" cy="368" r="36" fill="#e8c15a"/></svg>';
+var MANIFEST=JSON.stringify({
+  name:"Penghitung Muatan", short_name:"Muatan", lang:"id",
+  description:"Hitung jumlah muatan dari dimensi kendaraan dan barang.",
+  start_url:"./index.html", scope:"./", display:"standalone",
+  background_color:"#0b0906", theme_color:"#0b0906",
+  icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any maskable"}]
+},null,2);
+var SW=[
+  "var CACHE='penghitung-muatan-v1';",
+  "var FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];",
+  "self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));});",
+  "self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});",
+  "self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(hit){var net=fetch(e.request).then(function(res){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);});return res;}).catch(function(){return hit;});return hit||net;}));});"
+].join("\n");
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+document.querySelectorAll("[data-dl]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var kind=btn.getAttribute("data-dl");
+    if(kind==="manifest") download("manifest.webmanifest",MANIFEST,"application/manifest+json");
+    else if(kind==="sw") download("sw.js",SW,"text/javascript");
+    else if(kind==="icon") download("icon.svg",ICON_SVG,"image/svg+xml");
+    else {
+      var html="<!doctype html>\n"+document.documentElement.outerHTML;
+      if(html.indexOf('rel="manifest"')===-1){
+        html=html.replace("</head>",'<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon.svg">\n</head>');
+      }
+      download("index.html",html,"text/html");
+    }
+  });
+});
+
+calc();
+</script>
+</body>
+</html>
